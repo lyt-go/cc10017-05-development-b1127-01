@@ -59,3 +59,58 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+// ---------- 室内试验仪器准用凭证 ----------
+
+export type PermitActionResult = ActionResult
+
+async function postLabAction(
+  testId: number,
+  path: string,
+  body: Record<string, string> = {},
+): Promise<PermitActionResult> {
+  const response = await request(`/api/lab-tests/${testId}/${path}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+  return await response.json()
+}
+
+export function applyPermit(
+  testId: number,
+  equipmentNo: string,
+  operator = '',
+): Promise<PermitActionResult> {
+  return postLabAction(testId, 'permits', { equipment_no: equipmentNo, operator })
+}
+
+export function startLabTest(
+  testId: number,
+  operator = '',
+  equipmentNo = '',
+): Promise<PermitActionResult> {
+  return postLabAction(testId, 'start', { operator, equipment_no: equipmentNo })
+}
+
+export function rescheduleLabTest(
+  testId: number,
+  newEquipmentNo: string,
+  operator = '',
+  reason = '',
+): Promise<PermitActionResult> {
+  return postLabAction(testId, 'reschedule', {
+    new_equipment_no: newEquipmentNo,
+    operator,
+    reason,
+  })
+}
+
+export function submitLabReport(testId: number): Promise<PermitActionResult> {
+  return postLabAction(testId, 'submit-report')
+}
+
+export async function loadTestPermits(testId: number): Promise<PermitActionResult> {
+  const response = await request(`/api/lab-tests/${testId}/permits`)
+  if (!response.ok) throw new Error('准用凭证回查失败')
+  return await response.json()
+}

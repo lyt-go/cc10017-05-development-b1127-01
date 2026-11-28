@@ -30,6 +30,7 @@ def cross_module_chain(project_id: str = "") -> dict[str, Any]:
     reports = store.rows("survey_report")
     quality = store.rows("quality_check")
     equipment = store.rows("equipment_calib")
+    permits = store.rows("equipment_permit")
     archives = store.rows("data_archive")
 
     if project_id:
@@ -83,6 +84,10 @@ def cross_module_chain(project_id: str = "") -> dict[str, Any]:
             if proj_id in str(qc.get("审查对象", ""))
         ]
         chain["equipment_calibs"] = equipment
+        chain["equipment_permits"] = [
+            p for p in permits
+            if any(t.get("试验编号") == p.get("试验编号") for t in chain["lab_tests"])
+        ]
         chain["archives"] = [
             da for da in archives
             if proj_id in str(da.get("归档对象", ""))
@@ -92,7 +97,7 @@ def cross_module_chain(project_id: str = "") -> dict[str, Any]:
     return {
         "chains": chains,
         "total_projects": len(chains),
-        "modules_linked": 18,
+        "modules_linked": 19,
         "dataflow_description": "project_register → borehole_record → stratum_layer → soil_sample → lab_test → bearing_capacity → survey_report → quality_check → data_archive",
     }
 
@@ -114,7 +119,7 @@ def cross_module_summary() -> dict[str, Any]:
         "groundwater_obs", "drilling_log", "survey_point",
         "profile_section", "bearing_capacity", "seismic_survey",
         "parameter_stat", "survey_report", "quality_check",
-        "equipment_calib", "data_archive",
+        "equipment_calib", "equipment_permit", "data_archive",
     ]
 
     for key in module_keys:

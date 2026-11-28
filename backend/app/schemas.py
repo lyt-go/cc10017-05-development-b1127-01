@@ -29,3 +29,22 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class PermitApplyPayload(BaseModel):
+    equipment_no: str = ""
+    operator: str = ""
+    start: str = ""
+    end: str = ""
+    source: str = "开始试验申请"
+
+
+class PermitStartPayload(BaseModel):
+    operator: str = ""
+    equipment_no: str = ""
+
+
+class PermitReschedulePayload(BaseModel):
+    new_equipment_no: str
+    operator: str = ""
+    reason: str = ""
